@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FourScan – User Manual (v1.0)</title>
+<style>
+  :root{
+    --ink:#14161c; --muted:#5b6472; --line:#e4e7ec; --bg:#ffffff; --soft:#f6f7f9;
+    --accent:#e4572e; --blue:#2563eb; --green:#15803d; --amber:#b45309; --violet:#7c3aed;
+    --c-mobile:#fdf0ea; --c-api:#eef8f0; --c-web:#eef3fd; --c-google:#fff7e6; --c-ai:#f4effd;
+  }
+  *{box-sizing:border-box}
+  html{font-size:15px}
+  body{margin:0;font-family:"Segoe UI",system-ui,-apple-system,Roboto,"Helvetica Neue",Arial,sans-serif;color:var(--ink);background:var(--bg);line-height:1.55}
+  main{max-width:1040px;margin:0 auto;padding:48px 40px 80px}
+  code,pre{font-family:Consolas,"Cascadia Mono",Menlo,monospace;font-size:.86em}
+  code{background:var(--soft);padding:1px 5px;border-radius:4px}
+  pre{background:var(--soft);border:1px solid var(--line);border-radius:10px;padding:14px 16px;overflow:auto;line-height:1.45;margin:0}
+  h1{font-size:2.6rem;line-height:1.15;margin:.2em 0 .4em}
+  h2{font-size:1.75rem;margin:.1em 0 .6em}
+  h3{font-size:1.1rem;margin:0 0 .5em}
+  p{margin:.4em 0 .8em}
+  .eyebrow{font-size:.78rem;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);font-weight:600}
+  .brand{display:flex;align-items:center;gap:12px;margin-bottom:28px}
+  .brand b{font-size:1.25rem;letter-spacing:.01em}
+  .lead{font-size:1.08rem;color:#3a4250;max-width:820px}
+  .meta{display:grid;grid-template-columns:repeat(4,auto);gap:18px 40px;margin:26px 0 0;justify-content:start}
+  .meta div span{display:block;font-size:.78rem;font-weight:700;color:var(--muted)}
+  .meta div{font-size:.9rem}
+  section{margin-top:56px;padding-top:4px}
+  .sec-head{border-left:5px solid var(--accent);padding-left:16px;margin-bottom:20px}
+  .sec-head .eyebrow{display:block;margin-bottom:2px}
+  .sub{color:var(--muted);margin-top:-6px}
+  table{width:100%;border-collapse:collapse;font-size:.9rem}
+  th{text-align:left;font-size:.74rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);padding:10px 12px;border-bottom:1px solid var(--line)}
+  td{padding:11px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+  .tag{font-size:.75rem;font-weight:700}
+  .t-core{color:var(--green)} .t-phase{color:var(--blue)} .t-see{color:var(--amber)}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+  .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+  .card{border:1px solid var(--line);border-radius:12px;padding:18px 20px;background:#fff;break-inside:avoid}
+  .card ul,.card ol{margin:.3em 0;padding-left:1.2em}
+  .card li{margin:.2em 0}
+  .card .kicker{font-size:.72rem;font-weight:700;margin-bottom:4px;display:block}
+  .note{border-left:4px solid var(--blue);background:#f5f8ff;border-radius:0 10px 10px 0;padding:14px 18px;margin:18px 0;font-size:.95rem}
+  .note.warn{border-color:var(--amber);background:#fffaf0}
+  .note.ok{border-color:var(--green);background:#f3fbf5}
+  .diagram{border:1px solid var(--line);border-radius:14px;padding:22px;background:#fff;break-inside:avoid;margin-bottom:18px}
+  .diagram svg{width:100%;height:auto;display:block}
+  .flow{display:flex;align-items:center;gap:6px;flex-wrap:nowrap}
+  .flow .step{flex:1;border-radius:8px;border:1px solid #e9a58e;background:var(--c-mobile);padding:8px 6px;text-align:center;font-size:.72rem;color:var(--muted);min-width:0}
+  .flow .step b{display:block;color:var(--ink);font-size:.78rem;margin-bottom:2px}
+  .flow .arr{align-self:center;color:var(--accent);font-weight:700}
+  .algo{background:var(--soft);border:1px solid var(--line);border-radius:10px;padding:12px 14px;font-size:.8rem;color:#3a4250;margin-top:16px}
+  .layers{display:flex;flex-direction:column;gap:10px}
+  .layer{border-radius:10px;padding:12px 16px;border:2px solid}
+  .layer b{display:block;margin-bottom:2px}
+  .layer small{color:var(--muted);display:block}
+  .l1{border-color:var(--amber);background:#fff8eb}
+  .l2{border-color:var(--blue);background:#f2f6ff;border-style:dashed}
+  .l3{border-color:#9aa3b2;background:#f7f8fa}
+  .states{display:flex;align-items:center;gap:8px;justify-content:space-between;flex-wrap:wrap}
+  .state{padding:12px 16px;border-radius:999px;font-weight:700;font-size:.78rem;background:#eef0f3}
+  .comp{display:grid;grid-template-columns:1.35fr 1fr;gap:16px}
+  .zone{border:1.5px dashed;border-radius:12px;padding:14px}
+  .zone h4{margin:0 0 10px;font-size:.85rem}
+  .zone .inner{border:1px solid var(--line);border-radius:10px;padding:10px;background:#fff;margin-bottom:10px}
+  .zone .inner h5{margin:0 0 8px;font-size:.75rem}
+  .chips{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}
+  .chips.two{grid-template-columns:repeat(2,1fr)}
+  .chip{font-size:.72rem;border-radius:7px;padding:7px 6px;text-align:center}
+  .chip small{display:block;color:var(--muted);font-size:.66rem}
+  .z-mobile{border-color:#e9a58e} .z-mobile .chip{background:var(--c-mobile)} .z-mobile .native .chip{background:#eef3fd}
+  .z-api{border-color:#7fc39a} .z-api .chip{background:var(--c-api)}
+  .z-web{border-color:#8fb0f0} .z-web .chip{background:var(--c-web)}
+  .db{border:1.5px solid var(--green);border-radius:10px;text-align:center;padding:10px;font-size:.78rem;background:#fff}
+  .phones{display:flex;gap:10px;align-items:center;justify-content:space-between}
+  .phone{flex:1;aspect-ratio:9/16;border:6px solid #1d2230;border-radius:16px;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:12px 6px;text-align:center;font-size:.66rem;color:var(--muted);max-width:118px}
+  .phone b{color:var(--ink);font-size:.72rem}
+  .phone.dark{background:#2a2f3b;color:#cbd2dc}
+  .phone.dark b{color:#fff}
+  .pill{background:var(--accent);color:#fff;border-radius:999px;padding:3px 12px;font-size:.62rem}
+  .pill.g{background:var(--blue)}
+  .phone-arr{color:#8a93a3}
+  .kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+  .kpi b{font-size:1.5rem;display:block}
+  .phase{border-top:4px solid}
+  .ph1{border-top-color:var(--accent)} .ph2{border-top-color:var(--blue)} .ph3{border-top-color:var(--green)} .ph4{border-top-color:var(--violet)}
+  .check li{list-style:none;margin-left:-1.2em}
+  .done{color:var(--green);font-weight:700}
+  .todo{color:var(--amber);font-weight:700}
+  .later{color:var(--muted);font-weight:700}
+  .changes td:first-child{white-space:nowrap;font-weight:600}
+  footer{margin-top:60px;text-align:center;color:var(--muted);font-size:.8rem}
+  .wire{border:1px solid var(--line);border-radius:10px;overflow:hidden;font-size:.78rem}
+  .wire .top{display:flex;justify-content:space-between;padding:8px 12px;border-bottom:1px solid var(--line);color:var(--muted)}
+  .wire .bar{display:flex;gap:10px;align-items:center;padding:8px 12px}
+  .wire .search{border:1px solid var(--line);border-radius:6px;padding:4px 10px;flex:1;color:var(--muted)}
+  .wire table td,.wire table th{padding:7px 12px}
+  @media print{
+    html{font-size:13px}
+    main{padding:0 6mm;max-width:none}
+    section{break-before:auto}
+    .pb{break-before:page}
+    .card,.diagram,table,tr{break-inside:avoid}
+    a{color:inherit;text-decoration:none}
+  }
+  @page{size:A4;margin:14mm 12mm}
+  .steps{counter-reset:s;list-style:none;padding-left:0}
+  .steps li{counter-increment:s;position:relative;padding-left:38px;margin:.55em 0}
+  .steps li::before{content:counter(s);position:absolute;left:0;top:0;width:26px;height:26px;border-radius:50%;background:var(--accent);color:#fff;font-weight:700;font-size:.85rem;display:flex;align-items:center;justify-content:center}
+  .ui{font-weight:700;white-space:nowrap}
+  .swatches{display:flex;gap:10px;flex-wrap:wrap;margin:.5em 0}
+  .sw{display:flex;align-items:center;gap:6px;font-size:.88rem}
+  .sw i{width:18px;height:18px;border-radius:50%;display:inline-block;border:1px solid #cfd4dc}
+  .toc{columns:2;column-gap:40px;padding-left:1.2em}
+  .toc li{margin:.25em 0}
+</style>
+</head>
+<body>
+<main>
+<div class="brand">
+  <svg width="40" height="40" viewBox="0 0 40 40" aria-hidden="true">
+    <rect width="40" height="40" rx="10" fill="#14161c"/>
+    <g stroke="#e4572e" stroke-width="3.2" fill="none" stroke-linecap="round">
+      <path d="M9 16V9h7"/><path d="M24 9h7v7"/><path d="M31 24v7h-7"/><path d="M16 31H9v-7"/>
+    </g>
+    <rect x="15" y="15" width="10" height="10" rx="1.5" fill="#fff"/>
+  </svg>
+  <b>FourScan</b>
+</div>
+<div class="eyebrow">User manual · v1.0 · 12 December 2026</div>
+<h1>Using FourScan</h1>
+<p class="lead">FourScan turns paper into clean, searchable PDFs and photos, and keeps them in <b>your own Google Drive</b>. This guide covers the Android app on phones and tablets, and FourScan Web on a computer.</p>
+<div class="meta">
+  <div><span>Phones &amp; tablets</span>Android 8 or later</div>
+  <div><span>On a computer</span>FourScan Web in Chrome, Edge, Firefox or Safari</div>
+  <div><span>Where scans are kept</span>Google Drive → <code>FourScan</code> folder</div>
+  <div><span>Price</span>Free</div>
+</div>
+
+<section>
+  <div class="sec-head"><span class="eyebrow">Contents</span><h2>In this guide</h2></div>
+  <ol class="toc">
+    <li>Getting started</li><li>Scanning</li><li>Review before saving</li><li>Highlighting a page</li>
+    <li>The Library</li><li>Sharing and deleting</li><li>Phones, tablets and rotation</li><li>FourScan Web</li>
+    <li>Settings</li><li>Your privacy</li><li>Troubleshooting</li>
+  </ol>
+</section>
+
+<section class="pb">
+  <div class="sec-head"><span class="eyebrow">Section 1</span><h2>Getting started</h2></div>
+  <ol class="steps">
+    <li>Install FourScan from the link you were given, and open it.</li>
+    <li>Swipe through the welcome screens and tap <span class="ui">Continue</span>.</li>
+    <li>Sign in with your Google account and allow FourScan to use Google Drive. FourScan can only see the files it creates itself, never the rest of your Drive.</li>
+    <li>FourScan creates a <code>FourScan</code> folder in your Drive, with <code>Documents</code> for PDFs and <code>Photos</code> for pictures.</li>
+    <li>Choose whether to use AI to name and organise your scans. You can change this later in Settings.</li>
+    <li>Allow the camera when asked.</li>
+  </ol>
+  <div class="note warn"><b>Can't sign in?</b> While FourScan is being tested, only invited Google accounts can sign in. If you see <i>Error 403: access_denied</i>, ask the person who invited you to add your account.</div>
+</section>
+
+<section>
+  <div class="sec-head"><span class="eyebrow">Section 2</span><h2>Scanning</h2></div>
+  <p>Tap <span class="ui">Scan</span> in the middle of the bottom bar. By default the camera opens as soon as FourScan starts (you can turn that off in Settings).</p>
+  <ol class="steps">
+    <li>Hold the phone over the page. The scanner finds the page edges and takes the picture by itself when the page is steady. You can also press the shutter.</li>
+    <li>Keep scanning to add more pages to the same document.</li>
+    <li>Tidy each page with the scanner's own tools: <span class="ui">Enhance</span>, <span class="ui">Filters</span>, <span class="ui">Crop and rotate</span> (drag the corners) and <span class="ui">Clean</span> (rub out marks and fingers).</li>
+    <li>Tap <span class="ui">Next</span> to go to FourScan's Review screen.</li>
+  </ol>
+  <div class="note">The scanner screen is provided by Google, so FourScan cannot add its own buttons there. <b>Highlight</b> is on the Review screen, straight afterwards and still before you save.</div>
+</section>
+
+<section class="pb">
+  <div class="sec-head"><span class="eyebrow">Section 3</span><h2>Review before saving</h2></div>
+  <div class="grid2">
+    <div class="card"><h3>Each page</h3><ul>
+      <li><span class="ui">↻</span> rotate the page</li>
+      <li><span class="ui">←</span> <span class="ui">→</span> move it earlier or later</li>
+      <li><span class="ui">✕</span> remove it</li>
+      <li><span class="ui">🖍 Highlight</span> mark it up (Section 4)</li>
+      <li><span class="ui">Retake</span> scan that page again</li>
+      <li><span class="ui">Add pages</span> scan more pages into this document</li>
+    </ul></div>
+    <div class="card"><h3>The whole scan</h3><ul>
+      <li><b>Save as:</b> <span class="ui">PDF document</span> or <span class="ui">JPEG photo</span>. FourScan guesses which one fits (“Detected: document” or “printed photo”); tap the other to change it.</li>
+      <li><b>Name:</b> suggested for you. With AI on, it is read from the page. Type to change it.</li>
+      <li><b>Category:</b> for example Invoice or Receipt. Tap <span class="ui">Change</span> to pick another.</li>
+      <li><span class="ui">Save</span> stores the scan and uploads it to Drive. <span class="ui">Discard</span> throws it away.</li>
+    </ul></div>
+  </div>
+  <p>PDFs are searchable: FourScan reads the text on each page, so you can search for words in your scans and copy text from the PDF.</p>
+</section>
+
+<section>
+  <div class="sec-head"><span class="eyebrow">Section 4</span><h2>Highlighting a page</h2></div>
+  <p>On the Review screen, tap <span class="ui">🖍 Highlight</span> under a page. The page opens full screen.</p>
+  <div class="grid2">
+    <div class="card"><h3>Colours</h3>
+      <div class="swatches">
+        <span class="sw"><i style="background:#FFE600"></i>Yellow</span><span class="sw"><i style="background:#5BE36B"></i>Green</span>
+        <span class="sw"><i style="background:#FF5FC8"></i>Pink</span><span class="sw"><i style="background:#4FC3FF"></i>Light blue</span>
+      </div>
+      <p>Highlighters: see‑through, so the words underneath stay readable and searchable.</p>
+      <div class="swatches"><span class="sw"><i style="background:#1B3A8C"></i>Dark blue</span><span class="sw"><i style="background:#000"></i>Black</span></div>
+      <p>Markers: solid, for underlining, circling or writing notes. They cover whatever they cross, so a black stroke over a word hides it.</p>
+    </div>
+    <div class="card"><h3>Drawing</h3><ul>
+      <li>Pick a colour and one of three widths, then draw over the page.</li>
+      <li><span class="ui">Undo</span> removes the last stroke; <span class="ui">Clear all</span> removes them all.</li>
+      <li><span class="ui">Done</span> adds the highlights to the page. <span class="ui">Cancel</span> leaves the page as it was.</li>
+      <li><b>Phones:</b> draw with your finger.</li>
+      <li><b>Tablets with a pen (S Pen):</b> once the pen touches the page, your hand can rest on the screen: fingers and palm no longer draw. To draw with a finger again, tap the note that says “Stylus in use”.</li>
+    </ul></div>
+  </div>
+  <div class="note warn">Highlights become part of the saved page. To start again before saving, use <span class="ui">Retake</span> for that page.</div>
+</section>
+
+<section class="pb">
+  <div class="sec-head"><span class="eyebrow">Section 5</span><h2>The Library</h2></div>
+  <ul>
+    <li><b>On this phone</b> lists scans still waiting to upload, with their progress. <span class="ui">Upload now</span> sends them over mobile data once, even if “Upload on Wi‑Fi only” is on.</li>
+    <li><b>In Google Drive</b> lists your saved scans, newest first. Scroll down and tap <span class="ui">Load more</span> for older ones.</li>
+    <li><b>Search</b> finds words in names and in the text of your scans.</li>
+    <li><b>View</b> changes the layout: large icons, tiles, list, details or content.</li>
+  </ul>
+  <h3>Opening a scan</h3>
+  <p>Tap a scan to open its page. You can:</p>
+  <ul>
+    <li>Read it right there, or open it in Google Drive.</li>
+    <li>See the <b>AI summary</b> and key details, if AI is on.</li>
+    <li><b>Ask this document</b> a question, for example “When is this bill due?”.</li>
+    <li>Share or delete it (Section 6).</li>
+  </ul>
+  <p>If a scan cannot be shown, FourScan downloads it again by itself. If that fails too, tap <span class="ui">Try again</span>. A scan that is empty in Drive cannot be repaired: delete it and scan the page again.</p>
+</section>
+
+<section>
+  <div class="sec-head"><span class="eyebrow">Section 6</span><h2>Sharing and deleting</h2></div>
+  <div class="grid2">
+    <div class="card"><h3>Share</h3>
+      <p>Long‑press a scan in the Library and tap <span class="ui">Share…</span>, or tap <span class="ui">Share</span> on the scan's page. Pick an app (WhatsApp, Gmail, Messages, Bluetooth …). The file itself is sent, so the other person does not need a Google account.</p>
+    </div>
+    <div class="card"><h3>Delete</h3>
+      <p>Long‑press a scan and tap <span class="ui">Delete</span>, or tap <span class="ui">Delete</span> on its page, then confirm.</p>
+      <ul>
+        <li>A scan in Drive goes to the <b>Drive bin</b>. You can restore it from there for 30 days.</li>
+        <li>A scan not yet uploaded is removed from the phone for good.</li>
+        <li>Deleting is only available in the app, not on FourScan Web.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="sec-head"><span class="eyebrow">Section 7</span><h2>Phones, tablets and rotation</h2></div>
+  <p>FourScan turns with your device on every screen. On a tablet the Library uses the extra width and the Review screen shows larger pages. When the screen is wide (a tablet held sideways, an unfolded foldable, or a big browser window) a scan's page shows the scan on the left and its details on the right.</p>
+</section>
+
+<section class="pb">
+  <div class="sec-head"><span class="eyebrow">Section 8</span><h2>FourScan Web</h2></div>
+  <p>Open <code>https://fourscan-web-364183213450.asia-south1.run.app</code> on a computer and sign in with the same Google account. You can find, search, preview and share your scans, and open them in Google Drive. Scanning, highlighting and deleting are done in the app.</p>
+  <h3>Sharing from the web</h3>
+  <ul>
+    <li><b>Send the file:</b> in Chrome or Edge on Windows, <span class="ui">Share file…</span> opens your computer's share menu (WhatsApp, Mail, Outlook …). Other browsers say this is not available.</li>
+    <li><b>Send a link:</b> a web page cannot attach a file to an email or a WhatsApp Web message, so these send a Google Drive link instead. Tap <span class="ui">Create view link</span> first, then choose Gmail, your email app, WhatsApp Web or <span class="ui">Copy link</span>.</li>
+  </ul>
+  <div class="note warn"><b>About view links:</b> once a view link exists, <b>anyone who has the link</b> can open that scan (they cannot change it). To stop that, open the scan in Google Drive → <span class="ui">Share</span> → General access → <span class="ui">Restricted</span>.</div>
+</section>
+
+<section>
+  <div class="sec-head"><span class="eyebrow">Section 9</span><h2>Settings</h2></div>
+  <table>
+    <thead><tr><th>Setting</th><th>What it does</th></tr></thead>
+    <tbody>
+      <tr><td><span class="ui">Open FourScan folder in Drive</span></td><td>Opens your FourScan folder in Google Drive.</td></tr>
+      <tr><td><span class="ui">Open the camera when FourScan starts</span></td><td>On: FourScan opens straight in the scanner. Off: it opens on your Library.</td></tr>
+      <tr><td><span class="ui">Upload on Wi‑Fi only</span></td><td>On mobile data, new scans wait on the phone until you are on Wi‑Fi. <span class="ui">Upload now</span> in the Library overrides this once.</td></tr>
+      <tr><td><span class="ui">Use AI to name and organise my scans</span></td><td>Names, sorts and summarises new scans, and answers questions about them. Shows how much you have used this month: 30 analyses and 50 questions are included each month.</td></tr>
+      <tr><td><span class="ui">Sign out</span></td><td>Signs you out of this device. Your scans stay in Drive.</td></tr>
+      <tr><td><span class="ui">Delete account</span></td><td>Deletes your FourScan profile and search index. Your scans stay in your Google Drive.</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section>
+  <div class="sec-head"><span class="eyebrow">Section 10</span><h2>Your privacy</h2></div>
+  <div class="grid2">
+    <div class="card"><h3>Your files</h3><ul>
+      <li>Scans go from your phone straight to <b>your</b> Google Drive. FourScan's server never receives the files.</li>
+      <li>FourScan can see only the files it created in Drive.</li>
+      <li>Shared links exist only when you create one (Section 8).</li>
+    </ul></div>
+    <div class="card"><h3>AI</h3><ul>
+      <li>AI is your choice and can be turned off at any time.</li>
+      <li>On supported phones it runs on the phone itself. Otherwise only the recognised text is sent, never the picture, to an AI service allowed in your country. None of them train on it.</li>
+      <li>FourScan keeps the text of scans saved with AI on, so you can ask about them. Turning AI off deletes it.</li>
+    </ul></div>
+  </div>
+</section>
+
+<section class="pb">
+  <div class="sec-head"><span class="eyebrow">Section 11</span><h2>Troubleshooting</h2></div>
+  <table>
+    <thead><tr><th>What you see</th><th>What to do</th></tr></thead>
+    <tbody>
+      <tr><td><i>Error 403: access_denied</i> when signing in</td><td>Your account has not been invited yet. Ask to be added as a tester.</td></tr>
+      <tr><td>Scans stay under “On this phone”</td><td>Check your internet connection. With “Upload on Wi‑Fi only” on, connect to Wi‑Fi or tap <span class="ui">Upload now</span>.</td></tr>
+      <tr><td>A scan will not open</td><td>Wait for the automatic retry, then tap <span class="ui">Try again</span>. If FourScan says the file is empty in Drive, delete it and scan the page again.</td></tr>
+      <tr><td>My finger does not draw in Highlight</td><td>A pen was used on this page, so fingers are ignored. Tap the “Stylus in use” note.</td></tr>
+      <tr><td><span class="ui">Share file…</span> is missing on the web</td><td>Your browser cannot pass files to other apps. Use Chrome or Edge, create a view link, or download the scan and attach it yourself.</td></tr>
+      <tr><td>No AI name or summary</td><td>Check that AI is on in Settings and that you have analyses left this month. FourScan still suggests a name from the text.</td></tr>
+      <tr><td>Text in another script is not searchable</td><td>FourScan currently reads Latin‑script text (English, most European languages). The scan itself is saved as normal.</td></tr>
+    </tbody>
+  </table>
+</section>
+
+</main>
+</body>
+</html>

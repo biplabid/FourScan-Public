@@ -1,0 +1,166 @@
+# FourScan
+
+Document & photo scanner for Android phones and tablets (iOS later) that saves to the user's
+own Google Drive, plus a web companion for finding, previewing and sharing scans.
+
+- Design: `FourScan – Solution Architecture (v1.4).html` (and `.pdf`)
+- For users: `FourScan – User Manual (v1.0).html` (and `.pdf`)
+
+| Folder | What |
+| --- | --- |
+| `app/` | Expo SDK 58 app — Android, iOS and FourScan Web from one codebase |
+| `app/modules/` | Local native modules: `fourscan-ocr` (text recognition), `fourscan-pdf` (PDF page rendering, page highlights), `fourscan-genai` (Gemini Nano) |
+| `app/web-host/` | nginx container that serves FourScan Web on Cloud Run |
+| `backend/` | FastAPI + MongoDB API: profile, settings, document index, AI quotas |
+| `docs/` | AI data policy by country |
+
+**This is a public, view-only copy of FourScan. All rights reserved:** you may read the code
+and documents here, but you may not copy, modify, distribute or use them without written
+permission (see [LICENSE](LICENSE)). Deployment notes, release tooling and CI are kept in the
+private development repository. Secrets (`.env`, keystores) are never tracked; see the
+`.env.example` files.
+
+## Live services
+
+| Service | Where |
+| --- | --- |
+| API | https://fourscan-api-364183213450.asia-south1.run.app (Cloud Run `fourscan-api`) |
+| FourScan Web | https://fourscan-web-364183213450.asia-south1.run.app (Cloud Run `fourscan-web`) |
+| Android app | EAS builds, project `@biplabid/fourscan`, package `com.biplab.fourscan` |
+
+The backend and the web app each keep their terminal busy: run them in **two separate
+terminals**, starting from the `FourScan` folder.
+
+## Run the backend (terminal 1)
+
+```powershell
+cd backend
+python -m venv .venv
+.venv\Scripts\pip install -r requirements.txt -r requirements-dev.txt
+copy .env.example .env      # then fill in MONGO_URL, JWT_SECRET, GOOGLE_CLIENT_IDS
+.venv\Scripts\python -m uvicorn app.main:app --host 0.0.0.0 --port 8000
+.venv\Scripts\python -m pytest     # tests (no database needed)
+```
+
+`STORE=memory` in `.env` runs without MongoDB (data is lost on restart).
+
+## Run the app (terminal 2)
+
+While the Google consent screen is in **Testing**, only accounts listed under
+Google Auth Platform → Audience → Test users can sign in (otherwise: `Error 403: access_denied`).
+
+```powershell
+cd app
+npm install
+copy .env.example .env.local   # Web client ID + API URL
+npx expo start --web           # FourScan Web on http://localhost:8081
+npx expo start                 # Expo Go preview (no Google sign-in in Expo Go)
+```
+
+Google sign-in on a phone needs a development build:
+`npx eas-cli@latest build --profile development --platform android`.
+For a phone to reach the API, set `EXPO_PUBLIC_API_URL` to your PC's LAN IP
+(for example `http://192.168.1.20:8000`) and start uvicorn with `--host 0.0.0.0`.
+
+Checks: `npx tsc --noEmit` and `npx expo lint` in `app/`.
+
+**When to make a new development build.** Changes to TypeScript need only `npx expo start --dev-client`
+and a reload on the phone. Adding a native package, a config plugin, or changing a local native
+module in `app/modules/` needs a new EAS build (command above).
+
+**Test builds for phones and tablets.** `npx eas-cli@latest build -p android --profile preview`
+makes an installable APK that talks to the Cloud Run API (settings in `app/eas.json`). Install it
+from the build page on expo.dev, or with `adb install -r` over wireless debugging. A new build
+installs as an update: sign-in and queued scans are kept.
+
+## Scanning, OCR and PDF/A
+
+- Capture uses the system document scanner (ML Kit on Android, VisionKit on iOS), which provides
+  Enhance, Filters, Crop and rotate and Clean. Apps cannot add tools to that screen. FourScan then
+  decides document vs. photo, and its Review screen edits pages: rotate, reorder, delete, retake,
+  add pages and **Highlight**.
+- **Highlight** (`app/src/components/highlight-editor.tsx`): six inks (yellow, green, pink and light
+  blue are see-through highlighters; dark blue and black are solid markers) in three widths, with
+  Undo and Clear all. Input goes through react-native-gesture-handler (React Native's pointer
+  events do not reach views inside an Android `Modal`). Fingers draw on phones; on tablets, once
+  an S Pen touches the page, finger and palm touches stop drawing. **Done** burns the strokes
+  into the page image at full resolution in `fourscan-pdf` (`drawHighlights`, multiply blend), so
+  text under a highlighter stays readable and searchable.
+- `app/modules/fourscan-ocr` is a small local Expo module: ML Kit Text Recognition v2 on Android
+  (Latin script, bundled, offline), Apple Vision on iOS (not yet built).
+- `app/src/lib/pdf.ts` writes searchable **PDF/A-2b** in TypeScript: page JPEGs, an invisible text layer
+  in an embedded glyphless font (`glyphless-font.ts`), XMP metadata and an sRGB OutputIntent
+  (`srgb-icc.ts`, generated by `scripts/make-srgb-icc.py`).
+- Sample PDFs from `app/scripts/pdfa-samples.ts` are validated with veraPDF whenever the writer
+  changes. To look at samples locally: `npx tsx scripts/pdfa-samples.ts ../pdfa-samples` in `app/`.
+
+## Library: previews, share, delete
+
+- Five layouts from the View menu: large icons, tiles, list, details, content.
+- Previews open inside the app: PDF pages are rendered natively by `fourscan-pdf` on phones;
+  FourScan Web uses the browser's PDF viewer or PDF.js (`app/public/pdfjs`, copied by
+  `scripts/copy-pdfjs.js`). Downloads for preview are checked (size, PDF/JPEG markers) before
+  they are cached, and re-downloaded once if a cached copy is broken.
+- **Share** (`app/src/components/file-actions*.tsx`): phones send the file itself through the
+  system share sheet. The web sends the file through the browser's share sheet where supported,
+  or, after the user turns on a Drive "anyone with the link" view link, a link by Gmail, the email
+  app, WhatsApp Web or copy.
+- **Delete** (phones only): long-press a scan, or Delete on its page. The Drive file goes to the
+  Drive bin and leaves the FourScan index; scans not uploaded yet are removed from the phone.
+
+## Phones, tablets and the web
+
+The app turns with the device on every screen. `app/src/hooks/use-layout.ts` gives `tablet`
+(shorter side ≥ 600 pt) and `wide` (width ≥ 840 pt); `ContentWidth` and `Breakpoints` are in
+`app/src/constants/theme.ts`. On wide screens (tablet landscape, unfolded foldables, desktop
+browsers) a scan's page puts the preview beside its details; tablets also get a wider Library and
+bigger Review thumbnails.
+
+## Uploads
+
+Scans go into an SQLite queue on the phone first (`app/src/lib/upload-queue.ts`), then upload to Drive
+with resumable 8 MiB chunks, retrying with backoff; an interrupted upload continues where it stopped.
+The queue waits for each file copy to finish and checks its size, and never uploads an empty
+file (`expo-file-system` 58's `File.copy()` / `move()` are asynchronous; the lint rule
+`@typescript-eslint/no-floating-promises` catches unawaited calls).
+"Upload on Wi-Fi only" holds them on mobile data (Library → **Upload now** overrides once). A
+background task (`expo-background-task`) also drains the queue while the app is closed.
+
+## AI (naming, categories, summaries, "Ask this document")
+
+AI is opt-in (Settings) and runs **free first**:
+
+1. **On the phone:** Gemini Nano through ML Kit GenAI (`app/modules/fourscan-genai`) on supported
+   Android phones (Pixel 9+, Galaxy S25+, recent OnePlus/Xiaomi/vivo/OPPO/Honor flagships).
+   Free, offline, nothing leaves the phone. Used for naming and summaries.
+2. **Free cloud tiers through the FourScan server:** Groq, then Cerebras
+   (`backend/app/providers.py`). Their daily allowances are shared by all users; when one is
+   used up the server rests it and moves on.
+3. **Paid Gemini** (`backend/app/ai.py`), within the per-user monthly quotas.
+4. **Keyword guesses** on the phone (`app/src/lib/categories.ts`) when nothing else is available.
+
+Which cloud services may see a user's text depends on their country
+(`backend/app/ai_policy.py`, explained in [docs/ai-data-policy.md](docs/ai-data-policy.md)):
+EU/UK/Swiss users only get providers with a data processing agreement, and countries where
+Gemini is not offered get on-device AI only.
+
+Setup, in `backend/.env` (never commit it):
+
+- `GROQ_API_KEY` from https://console.groq.com/keys (also turn on Zero Data Retention under
+  Data Controls) and `CEREBRAS_API_KEY` from https://cloud.cerebras.ai (both free, no card).
+- `GEMINI_API_KEY` from Google AI Studio, on a project with billing on (the paid tier does not
+  use prompts for training).
+- Then check them: `.venv\Scripts\python scripts\check_ai.py` in `backend/`. If a model name has
+  changed, the script lists the ones your key can use; set `GROQ_MODEL` / `CEREBRAS_MODEL`.
+
+Limits per user per month: `AI_ANALYSES_PER_MONTH` (30) and `AI_CHATS_PER_MONTH` (50); on-device
+analyses do not count, failed calls are not counted, and re-analysing the same text is served
+from a 7-day cache. `AI_CALLS_PER_DAY` caps all users together. Scan text is kept on the server
+only for people with AI on (where cloud AI is allowed) and is deleted with the document, when AI
+is turned off, and with the account.
+
+## Production
+
+- API: runs on Google Cloud Run with secrets in Secret Manager. With `ENVIRONMENT=production`
+  the API refuses to start with unsafe settings.
+- FourScan Web: [app/web-host/README.md](app/web-host/README.md).

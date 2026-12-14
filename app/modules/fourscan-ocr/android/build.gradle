@@ -1,0 +1,24 @@
+plugins {
+  id 'com.android.library'
+  id 'expo-module-gradle-plugin'
+}
+
+group = 'com.biplab.fourscan'
+version = '0.1.0'
+
+android {
+  namespace "expo.modules.fourscanocr"
+  defaultConfig {
+    versionCode 1
+    versionName '0.1.0'
+  }
+}
+
+dependencies {
+  // ML Kit Text Recognition v2, Latin script, through Google Play services: the model is
+  // downloaded once by Play services instead of shipping in the app (about 20 MB smaller
+  // across ABIs). Recognition itself still runs on the phone, offline once downloaded.
+  implementation 'com.google.android.gms:play-services-mlkit-text-recognition:19.0.2'
+  // ModuleInstallClient: ask Play services to fetch the model as soon as the app starts.
+  implementation 'com.google.android.gms:play-services-base:18.5.0'
+}
